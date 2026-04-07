@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>뉴스 감상 활동지</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;800&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: #f0f2f5;
+    color: #1a1a2e;
+    line-height: 1.7;
+    padding: 40px 20px;
+  }
+
+  .page-header {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+
+  .page-header h1 {
+    font-size: 2rem;
+    font-weight: 800;
+    color: #1a1a2e;
+    margin-bottom: 6px;
+    letter-spacing: -0.5px;
+  }
+
+  .page-header .subtitle {
+    font-size: 0.95rem;
+    color: #888;
+    font-weight: 400;
+  }
+
+  .articles-container {
+    max-width: 800px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 36px;
+  }
+
+  .article-card {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    overflow: hidden;
+    border: 1px solid #e8eaed;
+  }
+
+  .article-header {
+    padding: 24px 28px 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .article-number {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 1rem;
+    color: #fff;
+    flex-shrink: 0;
+  }
+
+  .card-1 .article-number { background: #e74c3c; }
+  .card-2 .article-number { background: #3498db; }
+  .card-3 .article-number { background: #e67e22; }
+  .card-4 .article-number { background: #2ecc71; }
+  .card-5 .article-number { background: #9b59b6; }
+  .card-6 .article-number { background: #f39c12; }
+
+  .article-date {
+    font-size: 0.8rem;
+    color: #aaa;
+    font-weight: 400;
+  }
+
+  .article-body {
+    padding: 20px 28px 28px;
+  }
+
+  /* 테마 체크박스 영역 */
+  .theme-section {
+    margin-bottom: 20px;
+  }
+
+  .theme-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #999;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+    display: block;
+  }
+
+  .theme-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .theme-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 0.82rem;
+    font-weight: 500;
+    background: #f5f5f5;
+    color: #999;
+    border: 1.5px solid #e0e0e0;
+    transition: all 0.2s;
+  }
+
+  .theme-tag.checked {
+    background: #1a1a2e;
+    color: #fff;
+    border-color: #1a1a2e;
+  }
+
+  .theme-tag .check-icon {
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    border: 1.5px solid #ccc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.65rem;
+    background: #fff;
+  }
+
+  .theme-tag.checked .check-icon {
+    background: #fff;
+    border-color: #fff;
+    color: #1a1a2e;
+  }
+
+  /* 제목 */
+  .article-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #1a1a2e;
+    margin-bottom: 20px;
+    line-height: 1.5;
+    letter-spacing: -0.3px;
+  }
+
+  /* 섹션 블록 */
+  .info-block {
+    margin-bottom: 16px;
+    padding: 18px 20px;
+    border-radius: 12px;
+    background: #fafbfc;
+    border-left: 4px solid #ddd;
+  }
+
+  .card-1 .info-block.importance { border-left-color: #e74c3c; background: #fef5f5; }
+  .card-2 .info-block.importance { border-left-color: #3498db; background: #f0f7fd; }
+  .card-3 .info-block.importance { border-left-color: #e67e22; background: #fef8f0; }
+  .card-4 .info-block.importance { border-left-color: #2ecc71; background: #f0fdf4; }
+  .card-5 .info-block.importance { border-left-color: #9b59b6; background: #f8f0fd; }
+  .card-6 .info-block.importance { border-left-color: #f39c12; background: #fef9f0; }
+
+  .card-1 .info-block.summary { border-left-color: #c0392b; }
+  .card-2 .info-block.summary { border-left-color: #2980b9; }
+  .card-3 .info-block.summary { border-left-color: #d35400; }
+  .card-4 .info-block.summary { border-left-color: #27ae60; }
+  .card-5 .info-block.summary { border-left-color: #8e44ad; }
+  .card-6 .info-block.summary { border-left-color: #e67e22; }
+
+  .info-block-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .card-1 .info-block-label { color: #e74c3c; }
+  .card-2 .info-block-label { color: #3498db; }
+  .card-3 .info-block-label { color: #e67e22; }
+  .card-4 .info-block-label { color: #2ecc71; }
+  .card-5 .info-block-label { color: #9b59b6; }
+  .card-6 .info-block-label { color: #f39c12; }
+
+  .info-block p {
+    font-size: 0.92rem;
+    color: #444;
+    line-height: 1.8;
+  }
+
+  .summary-list {
+    list-style: none;
+    padding: 0;
+  }
+
+  .summary-list li {
+    position: relative;
+    padding-left: 18px;
+    margin-bottom: 10px;
+    font-size: 0.92rem;
+    color: #444;
+    line-height: 1.8;
+  }
+
+  .summary-list li:last-child { margin-bottom: 0; }
+
+  .summary-list li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 11px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #ccc;
+  }
+
+  .card-1 .summary-list li::before { background: #e74c3c; }
+  .card-2 .summary-list li::before { background: #3498db; }
+  .card-3 .summary-list li::before { background: #e67e22; }
+  .card-4 .summary-list li::before { background: #2ecc71; }
+
+  /* 빛과 그림자 */
+  .light-shadow {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .light-shadow .ls-box {
+    flex: 1;
+    padding: 16px 18px;
+    border-radius: 12px;
+    font-size: 0.9rem;
+    line-height: 1.75;
+    color: #444;
+  }
+
+  .ls-box.light {
+    background: #fffde7;
+    border: 1.5px solid #ffe082;
+  }
+
+  .ls-box.shadow {
+    background: #f3f0f8;
+    border: 1.5px solid #d1c4e9;
+  }
+
+  .ls-box .ls-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  .ls-box.light .ls-label { color: #f9a825; }
+  .ls-box.shadow .ls-label { color: #7e57c2; }
+
+  .step-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 24px 0 18px;
+  }
+
+  .step-divider:first-of-type {
+    margin-top: 0;
+  }
+
+  .step-badge {
+    flex-shrink: 0;
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: #fff;
+  }
+
+  .step-badge.step1 { background: #f9a825; }
+  .step-badge.step2 { background: #43a047; }
+
+  .step-title {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #888;
+  }
+
+  .step-divider .step-line {
+    flex: 1;
+    height: 1px;
+    background: #e0e0e0;
+  }
+
+  .expression-topic {
+    margin-bottom: 14px;
+    padding: 12px 18px;
+    border-radius: 10px;
+    background: #e8f5e9;
+    color: #2e7d32;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-align: center;
+    letter-spacing: 0.5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .expression-topic span.et-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #43a047;
+    letter-spacing: 1px;
+    flex-shrink: 0;
+  }
+
+  .ls-sentence {
+    margin-top: -4px;
+    margin-bottom: 16px;
+    padding: 14px 18px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #fffde7 0%, #f3f0f8 100%);
+    border: 1.5px dashed #d1c4e9;
+    font-size: 0.9rem;
+    color: #444;
+    line-height: 1.7;
+    text-align: center;
+  }
+
+  .ls-sentence strong {
+    color: #5e35b1;
+  }
+
+  @media (max-width: 600px) {
+    .light-shadow { flex-direction: column; gap: 8px; }
+    .expression-topic { flex-direction: column; gap: 4px; font-size: 0.88rem; }
+  }
+
+  .source-link {
+    display: inline-block;
+    margin-top: 8px;
+    font-size: 0.85rem;
+    color: #aaa;
+    text-decoration: none;
+    border-bottom: 1px dashed #ccc;
+    transition: color 0.2s;
+    padding: 8px 0;
+  }
+
+  .source-link:hover { color: #666; }
+
+  .page-footer {
+    text-align: center;
+    margin-top: 48px;
+    font-size: 0.8rem;
+    color: #bbb;
+  }
+
+  @media print {
+    body { background: #fff; padding: 20px; }
+    .article-card { break-inside: avoid; box-shadow: none; border: 1px solid #ddd; }
+    .page-header { margin-bottom: 30px; }
+    .articles-container { gap: 24px; }
+  }
+
+  @media (max-width: 600px) {
+    body { padding: 16px 8px; }
+    .page-header h1 { font-size: 1.5rem; }
+    .articles-container { gap: 24px; }
+    .article-card { border-radius: 12px; }
+    .article-header { padding: 14px 14px 0; }
+    .article-body { padding: 12px 14px 18px; }
+    .article-title { font-size: 1.05rem; }
+    .theme-tags { gap: 5px; }
+    .theme-tag { font-size: 0.72rem; padding: 4px 9px; }
+    .info-block { padding: 14px 14px; font-size: 0.88rem; }
+    .info-block p { font-size: 0.88rem; }
+    .ls-box { padding: 14px 14px; font-size: 0.85rem; }
+    .ls-sentence { font-size: 0.85rem; padding: 12px 14px; }
+    .step-divider { margin: 18px 0 14px; }
+    .step-badge { font-size: 0.7rem; padding: 4px 10px; }
+    .step-title { font-size: 0.78rem; }
+    .source-link { font-size: 0.8rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>뉴스 읽고 생각 정리하기</h1>
+  <p class="subtitle">뉴스 감상 활동지 &mdash; 작성 예시</p>
+</div>
+
+<div class="articles-container">
+
+  <!-- 기사 1 -->
+  <div class="article-card card-1">
+    <div class="article-header">
+      <div class="article-number">1</div>
+    </div>
+    <div class="article-body">
+
+      <div class="step-divider">
+        <span class="step-badge step1">STEP 1</span>
+        <span class="step-title">사회적 이슈 조사</span>
+        <span class="step-line"></span>
+      </div>
+
+      <div class="theme-section">
+        <span class="theme-label">관심 테마</span>
+        <div class="theme-tags">
+          <span class="theme-tag checked"><span class="check-icon">&#10003;</span> 세계 / 역사 / 전쟁</span>
+          <span class="theme-tag"><span class="check-icon"></span> 테크 / 기술 / 과학</span>
+          <span class="theme-tag checked"><span class="check-icon">&#10003;</span> 경제 / 노동</span>
+          <span class="theme-tag"><span class="check-icon"></span> 환경 / 기후</span>
+          <span class="theme-tag"><span class="check-icon"></span> 문화 / 예술</span>
+          <span class="theme-tag"><span class="check-icon"></span> 인권 / 도덕</span>
+        </div>
+      </div>
+
+      <h2 class="article-title">이란 발전소 폭격 예고한 트럼프, 호르무즈 해협 열릴 수 있을까?</h2>
+
+      <div class="info-block importance">
+        <div class="info-block-label">&#128161; 이 이슈가 나에게 중요한 이유</div>
+        <p>중동 전쟁은 먼 나라 이야기 같지만, 석유 수입 의존도가 높은 우리나라에 직접적인 영향을 준다. 기름값이 오르면 교통비, 생필품 가격이 모두 오르고 용돈의 체감 가치도 달라진다. 또 민간 시설 공격이 '전쟁 범죄'인지 아닌지 판단하는 문제는 국제법과 인권에 대해 깊이 생각해볼 기회이기도 하다.</p>
+      </div>
+
+      <div class="info-block summary">
+        <div class="info-block-label">&#128221; 기사 내용 요약</div>
+        <p>트럼프 대통령이 4월 7일 저녁까지 이란이 호르무즈 해협을 열지 않으면 발전소·교량 등 기반 시설을 모두 공격하겠다고 최후통첩을 보냈다. 호르무즈 해협은 세계 석유 소비량의 약 20%가 오가는 핵심 길목인데, 전쟁 이후 통행량이 약 95% 줄었고, 친이란 세력인 후티 반군의 참전으로 바브엘만데브 해협까지 막힐 위기에 처했다. 미국은 이미 이란 석유화학단지와 원전을 공격했고 이란도 맞대응 중이다. 두 해협이 모두 막히면 국제 유가가 배럴당 150달러까지 치솟을 수 있으며, 우리나라도 기름값 상승·생필품 가격 인상·환율 불안 등 직접적 타격이 예상된다. 현재 중재국 파키스탄이 45일 휴전안을 제시했고 양측이 검토 중이다.</p>
+      </div>
+
+      <div class="step-divider">
+        <span class="step-badge step2">STEP 2</span>
+        <span class="step-title">빛과 그림자 찾기</span>
+        <span class="step-line"></span>
+      </div>
+
+      <div class="expression-topic">
+        <span class="et-label">표현 주제</span> 자원과 욕망, 평화와 파괴
+      </div>
+
+      <div class="light-shadow">
+        <div class="ls-box light">
+          <span class="ls-label">&#9728;&#65039; 빛</span>
+          석유는 현대 문명을 움직이는 핵심 자원으로, 산업·물류·일상생활을 가능하게 해준다.
+        </div>
+        <div class="ls-box shadow">
+          <span class="ls-label">&#127761; 그림자</span>
+          석유를 둘러싼 이해관계가 전쟁의 원인이 되고, 민간인의 생명과 일상이 위협받고 있다.
+        </div>
+      </div>
+
+      <div class="ls-sentence"><strong>&#9998; 한 문장 정리:</strong> 세상을 움직이는 석유가, 세상을 멈추게 하는 전쟁의 불씨가 되었다.</div>
+
+      <a class="source-link" href="https://newneek.co/@newneek/article/39576" target="_blank">원문 보기 &rarr;</a>
+    </div>
+  </div>
+
+  <!-- 기사 2 -->
+  <div class="article-card card-2">
+    <div class="article-header">
+      <div class="article-number">2</div>
+    </div>
+    <div class="article-body">
+
+      <div class="step-divider">
+        <span class="step-badge step1">STEP 1</span>
+        <span class="step-title">사회적 이슈 조사</span>
+        <span class="step-line"></span>
+      </div>
+
+      <div class="theme-section">
+        <span class="theme-label">관심 테마</span>
+        <div class="theme-tags">
+          <span class="theme-tag checked"><span class="check-icon">&#10003;</span> 세계 / 역사 / 전쟁</span>
+          <span class="theme-tag"><span class="check-icon"></span> 테크 / 기술 / 과학</span>
+          <span class="theme-tag checked"><span class="check-icon">&#10003;</span> 경제 / 노동</span>
+          <span class="theme-tag checked"><span class="check-icon">&#10003;</span> 환경 / 기후</span>
+          <span class="theme-tag"><span class="check-icon"></span> 문화 / 예술</span>
+          <span class="theme-tag"><span class="check-icon"></span> 인권 / 도덕</span>
+        </div>
+      </div>
+
+      <h2 class="article-title">중동 전쟁에 쓰레기 봉투도 없어진다? '종량제 봉투 사재기' 안 해도 되는 이유</h2>
+
+      <div class="info-block importance">
+        <div class="info-block-label">&#128161; 이 이슈가 나에게 중요한 이유</div>
+        <p>종량제 봉투는 매일 쓰레기를 버릴 때 쓰는 생활필수품이라 부족해지면 바로 불편해진다. 이 기사는 전쟁 같은 큰 사건이 내 일상(쓰레기 배출)까지 어떻게 연결되는지 보여주고, 동시에 사재기 같은 불안 심리에 휘둘리지 않고 정보를 기반으로 판단하는 법도 알려준다.</p>
+      </div>
+
+      <div class="info-block summary">
+        <div class="info-block-label">&#128221; 기사 내용 요약</div>
+        <p>미국·이스라엘의 이란 공습으로 시작된 중동 전쟁이 한 달째 이어지면서, 비닐의 핵심 원료인 나프타 부족 우려가 커지고 '종량제 봉투 사재기'가 일부에서 나타나고 있다. 그러나 정부와 지자체는 최소 2개월~최대 1년치 물량이 확보되어 있고, 봉투 가격은 조례로 정해져 있어 단기간에 오르기 어렵다고 밝혔다. 설령 봉투가 부족해지더라도 일반 봉투 사용 허용, 무지 봉투 배포, 무상 배출 허용 등 대안이 마련될 수 있어 쓰레기를 못 버리는 상황은 오지 않는다. 따라서 종량제 봉투를 미리 사재기할 필요는 없다.</p>
+      </div>
+
+      <div class="step-divider">
+        <span class="step-badge step2">STEP 2</span>
+        <span class="step-title">빛과 그림자 찾기</span>
+        <span class="step-line"></span>
+      </div>
+
+      <div class="expression-topic">
+        <span class="et-label">표현 주제</span> 불안과 신뢰, 정보의 힘
+      </div>
+
+      <div class="light-shadow">
+        <div class="ls-box light">
+          <span class="ls-label">&#9728;&#65039; 빛</span>
+          정보가 빠르게 퍼지면서 정부 대응과 사실 확인도 빨라지고, 시민들이 합리적으로 판단할 수 있다.
+        </div>
+        <div class="ls-box shadow">
+          <span class="ls-label">&#127761; 그림자</span>
+          불확실한 정보가 빠르게 퍼지면서 불안과 사재기를 부추기고, 실제 피해보다 공포가 더 커진다.
+        </div>
+      </div>
+
+      <div class="ls-sentence"><strong>&#9998; 한 문장 정리:</strong> 정보는 빠를수록 좋지만, 확인 없이 퍼지면 불안이 된다.</div>
+
+      <a class="source-link" href="https://newneek.co/@newneek/article/39699" target="_blank">원문 보기 &rarr;</a>
+    </div>
+  </div>
+
+  <!-- 기사 3 -->
+  <div class="article-card card-3">
+    <div class="article-header">
+      <div class="article-number">3</div>
+    </div>
+    <div class="article-body">
+
+      <div class="step-divider">
+        <span class="step-badge step1">STEP 1</span>
+        <span class="step-title">사회적 이슈 조사</span>
+        <span class="step-line"></span>
+      </div>
+
+      <div class="theme-section">
+        <span class="theme-label">관심 테마</span>
+        <div class="theme-tags">
+          <span class="theme-tag"><span class="check-icon"></span> 세계 / 역사 / 전쟁</span>
+          <span class="theme-tag checked"><span class="check-icon">&#10003;</span> 테크 / 기술 / 과학</span>
+          <span class="theme-tag"><span class="check-icon"></span> 경제 / 노동</span>
+          <span class="theme-tag"><span class="check-icon"></span> 환경 / 기후</span>
+          <span class="theme-tag"><span class="check-icon"></span> 문화 / 예술</span>
+          <span class="theme-tag checked"><span class="check-icon">&#10003;</span> 인권 / 도덕</span>
+        </div>
+      </div>
+
+      <h2 class="article-title">청소년 10명 중 4명 경험한 사이버폭력, 가장 피해 컸던 경로는?</h2>
+
+      <div class="info-block importance">
+        <div class="info-block-label">&#128161; 이 이슈가 나에게 중요한 이유</div>
+        <p>청소년 10명 중 4명이 경험했다는 건 우리 반 친구 중에서도 겪은 사람이 있을 수 있다는 뜻이다. 카카오톡, 인스타 DM처럼 매일 쓰는 메신저가 폭력의 1위 경로라는 점에서, 내가 피해자가 될 수도 있고 무심코 가해자가 될 수도 있다. 딥페이크 같은 AI 악용 문제도 점점 심각해지고 있어서, 디지털 시민으로서 어떻게 행동해야 할지 생각해봐야 한다.</p>
+      </div>
+
+      <div class="info-block summary">
+        <div class="info-block-label">&#128221; 기사 내용 요약</div>
+        <p>2025년 조사 결과, 청소년의 42.3%가 사이버폭력을 경험한 것으로 나타났다. 피해가 가장 많이 발생한 경로는 카카오톡·인스타 DM 등 인스턴트 메신저(청소년 41.4%)였고, 그다음이 온라인 게임(35.3%)이었다. 폭력 유형으로는 언어폭력이 가장 컸으며, 가해자의 절반 이상(51.9%)이 전혀 모르는 사람이었다. 특히 생성형 AI를 악용한 딥페이크 피해가 새로운 위협으로 떠오르고 있어, 청소년의 89.4%가 AI를 활용한 사이버폭력이 심각하다고 응답했다.</p>
+      </div>
+
+      <div class="step-divider">
+        <span class="step-badge step2">STEP 2</span>
+        <span class="step-title">빛과 그림자 찾기</span>
+        <span class="step-line"></span>
+      </div>
+
+      <div class="expression-topic">
+        <span class="et-label">표현 주제</span> 연결과 단절, 말의 무게
+      </div>
+
+      <div class="light-shadow">
+        <div class="ls-box light">
+          <span class="ls-label">&#9728;&#65039; 빛</span>
+          스마트폰과 메신저 덕분에 언제 어디서든 소통하고, 정보를 얻고, 관계를 넓힐 수 있다.
+        </div>
+        <div class="ls-box shadow">
+          <span class="ls-label">&#127761; 그림자</span>
+          같은 기술이 익명 뒤에 숨은 폭력의 도구가 되어, 청소년 10명 중 4명이 사이버폭력 피해를 겪고 있다.
+        </div>
+      </div>
+
+      <div class="ls-sentence"><strong>&#9998; 한 문장 정리:</strong> 연결의 도구가, 익명 뒤에서 폭력의 도구가 된다.</div>
+
+      <a class="source-link" href="https://newneek.co/@newneek/article/39692" target="_blank">원문 보기 &rarr;</a>
+    </div>
+  </div>
+
+  <!-- 기사 4 -->
+  <div class="article-card card-4">
+    <div class="article-header">
+      <div class="article-number">4</div>
+    </div>
+    <div class="article-body">
+
+      <div class="step-divider">
+        <span class="step-badge step1">STEP 1</span>
+        <span class="step-title">사회적 이슈 조사</span>
+        <span class="step-line"></span>
+      </div>
+
+      <div class="theme-section">
+        <span class="theme-label">관심 테마</span>
+        <div class="theme-tags">
+          <span class="theme-tag checked"><span class="check-icon">&#10003;</span> 세계 / 역사 / 전쟁</span>
+          <span class="theme-tag"><span class="check-icon"></span> 테크 / 기술 / 과학</span>
+          <span class="theme-tag"><span class="check-icon"></span> 경제 / 노동</span>
+          <span class="theme-tag"><span class="check-icon"></span> 환경 / 기후</span>
+          <span class="theme-tag"><span class="check-icon"></span> 문화 / 예술</span>
+          <span class="theme-tag checked"><span class="check-icon">&#10003;</span> 인권 / 도덕</span>
+        </div>
+      </div>
+
+      <h2 class="article-title">일본군 '위안부' 피해자 별세 소식에 이어지는 추모와 애도</h2>
+
+      <div class="info-block importance">
+        <div class="info-block-label">&#128161; 이 이슈가 나에게 중요한 이유</div>
+        <p>등록된 위안부 피해자 240명 중 생존자가 이제 5명뿐이라는 건, 직접 증언을 들을 수 있는 시간이 거의 남지 않았다는 의미다. 역사를 기억하고 전달하는 일은 결국 다음 세대인 우리의 몫이 된다. 과거의 비극이 반복되지 않으려면 지금 관심을 갖고 기억해야 한다.</p>
+      </div>
+
+      <div class="info-block summary">
+        <div class="info-block-label">&#128221; 기사 내용 요약</div>
+        <p>일본군 '위안부' 피해자 한 분이 3월 28일 별세하면서, 정부에 등록된 240명의 피해자 중 생존자는 이제 5명만 남게 되었다. 생존자들의 평균 연령은 95.8세로, 직접 증언을 들을 수 있는 시간이 얼마 남지 않았다. 원민경 성평등가족부 장관은 피해자들의 여생 지원과 명예·존엄 회복을 약속했고, 이재명 대통령도 "다시는 이러한 비극이 반복되지 않도록 인권과 평화의 가치를 세워나가겠다"고 애도를 표했다.</p>
+      </div>
+
+      <div class="step-divider">
+        <span class="step-badge step2">STEP 2</span>
+        <span class="step-title">빛과 그림자 찾기</span>
+        <span class="step-line"></span>
+      </div>
+
+      <div class="expression-topic">
+        <span class="et-label">표현 주제</span> 기억과 망각, 존엄의 의미
+      </div>
+
+      <div class="light-shadow">
+        <div class="ls-box light">
+          <span class="ls-label">&#9728;&#65039; 빛</span>
+          기억하고 추모하려는 노력이 이어지면서, 아픈 역사가 교훈과 인권 의식으로 이어지고 있다.
+        </div>
+        <div class="ls-box shadow">
+          <span class="ls-label">&#127761; 그림자</span>
+          생존자가 5명뿐이고, 공식 사과 없이 시간만 흐르면서 역사가 잊히고 왜곡될 위험이 커지고 있다.
+        </div>
+      </div>
+
+      <div class="ls-sentence"><strong>&#9998; 한 문장 정리:</strong> 기억하면 교훈이 되고, 잊으면 비극이 반복된다.</div>
+
+      <a class="source-link" href="https://newneek.co/@newneek/article/39674" target="_blank">원문 보기 &rarr;</a>
+    </div>
+  </div>
+
+  <!-- 기사 5 -->
+  <div class="article-card card-5">
+    <div class="article-header">
+      <div class="article-number">5</div>
+    </div>
+    <div class="article-body">
+
+      <div class="step-divider">
+        <span class="step-badge step1">STEP 1</span>
+        <span class="step-title">사회적 이슈 조사</span>
+        <span class="step-line"></span>
+      </div>
+
+      <div class="theme-section">
+        <span class="theme-label">관심 테마</span>
+        <div class="theme-tags">
+          <span class="theme-tag"><span class="check-icon"></span> 세계 / 역사 / 전쟁</span>
+          <span class="theme-tag checked"><span class="check-icon">&#10003;</span> 테크 / 기술 / 과학</span>
+          <span class="theme-tag checked"><span class="check-icon">&#10003;</span> 경제 / 노동</span>
+          <span class="theme-tag checked"><span class="check-icon">&#10003;</span> 환경 / 기후</span>
+          <span class="theme-tag"><span class="check-icon"></span> 문화 / 예술</span>
+          <span class="theme-tag"><span class="check-icon"></span> 인권 / 도덕</span>
+        </div>
+      </div>
+
+      <h2 class="article-title">전기차 지금 사도 될까? 보조금·장단점·인기 차종까지 한 번에 정리</h2>
+
+      <div class="info-block importance">
+        <div class="info-block-label">&#128161; 이 이슈가 나에게 중요한 이유</div>
+        <p>몇 년 뒤면 운전면허를 따고 차를 고를 시기가 온다. 전기차는 환경뿐 아니라 유지비, 보조금 등 경제적인 면에서도 중요한 선택지이고, 기술이 빠르게 변하고 있어 지금부터 흐름을 알아두면 도움이 된다.</p>
+      </div>
+
+      <div class="info-block summary">
+        <div class="info-block-label">&#128221; 기사 내용 요약</div>
+        <p>2026년 2월 전기차 신규 등록이 전년 대비 172% 급증하며 월 3만 대를 처음 돌파했다. 보조금 조기 지급, 국제유가 상승에 따른 기름값 부담, 테슬라·BYD 등의 가격 인하 경쟁이 맞물린 결과다. 전기차는 연료비가 내연기관의 20% 수준이고 유지비도 저렴하지만, 충전 인프라 부족과 겨울철 주행거리 감소가 단점으로 꼽힌다. 올해부터 청년 첫 차 보조금 20% 추가 지원, 내연기관차 전환지원금 최대 100만 원 등 새 제도도 생겼다.</p>
+      </div>
+
+      <div class="step-divider">
+        <span class="step-badge step2">STEP 2</span>
+        <span class="step-title">빛과 그림자 찾기</span>
+        <span class="step-line"></span>
+      </div>
+
+      <div class="expression-topic">
+        <span class="et-label">표현 주제</span> 기술의 진보와 대가, 친환경의 이면
+      </div>
+
+      <div class="light-shadow">
+        <div class="ls-box light">
+          <span class="ls-label">&#9728;&#65039; 빛</span>
+          전기차는 배기가스가 없어 환경을 지키고, 연료비·유지비도 훨씬 저렴해 경제적이다.
+        </div>
+        <div class="ls-box shadow">
+          <span class="ls-label">&#127761; 그림자</span>
+          배터리 생산·폐기 과정에서 환경 오염이 발생하고, 충전 인프라 부족으로 불편함이 여전하다.
+        </div>
+      </div>
+
+      <div class="ls-sentence"><strong>&#9998; 한 문장 정리:</strong> 도로 위의 깨끗함 뒤에, 배터리가 남긴 그림자가 있다.</div>
+
+      <a class="source-link" href="https://newneek.co/@newneek/article/39699" target="_blank">원문 보기 &rarr;</a>
+    </div>
+  </div>
+
+  <!-- 기사 6 -->
+  <div class="article-card card-6">
+    <div class="article-header">
+      <div class="article-number">6</div>
+    </div>
+    <div class="article-body">
+
+      <div class="step-divider">
+        <span class="step-badge step1">STEP 1</span>
+        <span class="step-title">사회적 이슈 조사</span>
+        <span class="step-line"></span>
+      </div>
+
+      <div class="theme-section">
+        <span class="theme-label">관심 테마</span>
+        <div class="theme-tags">
+          <span class="theme-tag"><span class="check-icon"></span> 세계 / 역사 / 전쟁</span>
+          <span class="theme-tag"><span class="check-icon"></span> 테크 / 기술 / 과학</span>
+          <span class="theme-tag checked"><span class="check-icon">&#10003;</span> 경제 / 노동</span>
+          <span class="theme-tag"><span class="check-icon"></span> 환경 / 기후</span>
+          <span class="theme-tag checked"><span class="check-icon">&#10003;</span> 문화 / 예술</span>
+          <span class="theme-tag"><span class="check-icon"></span> 인권 / 도덕</span>
+        </div>
+      </div>
+
+      <h2 class="article-title">두쫀쿠 다음은 '버터떡'? 상하이 디저트 버터떡 유행의 3가지 이유</h2>
+
+      <div class="info-block importance">
+        <div class="info-block-label">&#128161; 이 이슈가 나에게 중요한 이유</div>
+        <p>디저트 유행은 단순한 먹거리가 아니라 SNS, 글로벌 문화 교류, 소비 심리가 얽힌 현상이다. 유행이 어떻게 만들어지고 퍼지는지 이해하면 미디어와 소비문화를 비판적으로 바라보는 눈을 기를 수 있다.</p>
+      </div>
+
+      <div class="info-block summary">
+        <div class="info-block-label">&#128221; 기사 내용 요약</div>
+        <p>두쫀쿠(두바이쫀득쿠키) 열풍이 식은 자리에 상하이 디저트 '버터떡'이 MZ세대의 새로운 트렌드로 떠올랐다. 찹쌀가루와 버터로 만든 '겉바속쫀' 식감이 SNS 먹방·ASMR 콘텐츠로 퍼지면서 인기를 끌었고, 간단한 레시피 덕분에 홈베이킹 문화까지 확산됐다. 할매니얼 트렌드와 맞물려 떡이라는 익숙한 소재에 버터라는 새로움이 더해진 점도 인기 요인이다. 대형 프랜차이즈도 잇달아 신제품을 출시하고 있다.</p>
+      </div>
+
+      <div class="step-divider">
+        <span class="step-badge step2">STEP 2</span>
+        <span class="step-title">빛과 그림자 찾기</span>
+        <span class="step-line"></span>
+      </div>
+
+      <div class="expression-topic">
+        <span class="et-label">표현 주제</span> 유행과 소비, 문화의 흐름
+      </div>
+
+      <div class="light-shadow">
+        <div class="ls-box light">
+          <span class="ls-label">&#9728;&#65039; 빛</span>
+          SNS를 통해 다른 나라의 음식 문화를 쉽게 접하고, 직접 만들며 창의적으로 즐길 수 있다.
+        </div>
+        <div class="ls-box shadow">
+          <span class="ls-label">&#127761; 그림자</span>
+          유행이 빠르게 소비되고 버려지면서 과잉 생산·음식 낭비, 획일적 소비문화가 반복된다.
+        </div>
+      </div>
+
+      <div class="ls-sentence"><strong>&#9998; 한 문장 정리:</strong> 유행은 새로운 즐거움을 주지만, 빠른 소비와 낭비도 함께 남긴다.</div>
+
+      <a class="source-link" href="https://newneek.co/@newneek/article/39692" target="_blank">원문 보기 &rarr;</a>
+    </div>
+  </div>
+
+</div>
+
+<div class="page-footer">
+  뉴스 감상 활동지 &middot; 기사 출처: 뉴닉(newneek.co)
+</div>
+
+</body>
+</html>
